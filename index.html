@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material Dourado</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --gold: #F4A900; --gold-light: #FFD966; --gold-pale: #FFF8D6;
+  --gold-dark: #C47A00; --brown: #5C3200; --brown-mid: #8B5200;
+  --green: #2E7D32; --green-bg: #E8F5E9; --green-bd: #66BB6A;
+  --red: #C62828; --red-bg: #FFEBEE; --red-bd: #EF5350;
+  --blue: #1565C0; --blue-bg: #E3F2FD; --blue-bd: #42A5F5;
+  --r: 14px; --r-sm: 10px;
+  --shadow: 0 8px 32px rgba(140,80,0,.13), 0 2px 6px rgba(0,0,0,.07);
+}
+body {
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(150deg,#FFE57A 0%,#FFD24C 50%,#FFBA00 100%);
+  color: var(--brown);
+}
+body::before {
+  content:''; position:fixed; inset:0;
+  background-image: radial-gradient(circle,rgba(255,255,255,.22) 1.5px,transparent 1.5px);
+  background-size:28px 28px; pointer-events:none; z-index:0;
+}
+.app { position:relative; z-index:1; max-width:720px; margin:0 auto; padding:20px 14px 60px; }
+
+/* HEADER */
+header { text-align:center; margin-bottom:20px; }
+h1 { font-family:'Baloo 2',sans-serif; font-size:clamp(28px,8vw,44px); font-weight:800; color:var(--brown); text-shadow:0 2px 0 rgba(255,255,255,.5); letter-spacing:-1px; line-height:1.1; }
+.sub { font-size:12px; font-weight:800; color:var(--brown-mid); letter-spacing:.1em; text-transform:uppercase; margin-top:2px; }
+
+/* SCORES */
+.scores { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+.sc { background:rgba(255,255,255,.72); border:2px solid rgba(244,169,0,.4); border-radius:var(--r-sm); padding:10px 6px; text-align:center; backdrop-filter:blur(6px); }
+.sc .v { font-family:'Baloo 2',sans-serif; font-size:26px; font-weight:800; color:var(--brown); line-height:1; }
+.sc .l { font-size:10px; font-weight:800; color:var(--brown-mid); text-transform:uppercase; letter-spacing:.07em; margin-top:1px; }
+.sc.grn { border-color:rgba(76,175,80,.5); } .sc.grn .v { color:var(--green); }
+
+/* PROGRESS */
+.prog-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.prog-wrap { flex:1; height:10px; background:rgba(255,255,255,.5); border-radius:99px; border:1.5px solid rgba(244,169,0,.4); overflow:hidden; }
+.prog-fill { height:100%; background:linear-gradient(90deg,var(--gold-light),var(--gold)); border-radius:99px; transition:width .5s ease; }
+.prog-lbl { font-size:12px; font-weight:800; color:var(--brown-mid); min-width:50px; text-align:right; }
+
+/* DIFFICULTY */
+.diff-wrap { margin-bottom:14px; }
+.diff-lbl { font-size:11px; font-weight:800; color:var(--brown-mid); text-transform:uppercase; letter-spacing:.08em; margin-bottom:5px; }
+.diff-tabs { display:flex; gap:6px; background:rgba(255,255,255,.42); border-radius:var(--r-sm); border:1.5px solid rgba(244,169,0,.35); padding:4px; }
+.dt { flex:1; padding:8px 4px; border:none; border-radius:8px; background:transparent; cursor:pointer; font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; color:var(--brown-mid); transition:all .2s; display:flex; flex-direction:column; align-items:center; gap:1px; }
+.dt span { font-size:10px; font-weight:600; opacity:.7; }
+.dt.on { background:var(--gold); color:var(--brown); box-shadow:0 2px 8px rgba(244,169,0,.45); }
+.dt:hover:not(.on) { background:rgba(244,169,0,.2); }
+
+/* CHALLENGE */
+.chal-card { background:linear-gradient(135deg,#fff 55%,#FFF8D6); border:2px solid var(--gold-light); border-radius:var(--r); padding:20px 22px; margin-bottom:10px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.chal-card::after { content:''; position:absolute; top:-30px; right:-30px; width:120px; height:120px; background:radial-gradient(circle,rgba(244,169,0,.1),transparent 70%); pointer-events:none; }
+.chal-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.chal-hint { font-size:11px; font-weight:800; color:var(--brown-mid); text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
+.chal-num { font-family:'Baloo 2',sans-serif; font-size:clamp(54px,15vw,88px); font-weight:800; color:var(--brown); line-height:1; letter-spacing:-3px; }
+.chal-decomp { font-size:13px; font-weight:700; color:var(--green); min-height:18px; margin-top:5px; display:none; }
+.place-tags { display:flex; flex-direction:column; gap:5px; align-items:flex-end; }
+.ptag { font-size:10px; font-weight:800; padding:3px 10px; border-radius:99px; border:1.5px solid; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; }
+.ptag.m { background:#FFF0C0; color:#7A4500; border-color:var(--gold); display:none; }
+.ptag.c { background:#FFE4A0; color:#7A4500; border-color:var(--gold-dark); display:none; }
+.ptag.d { background:var(--gold-pale); color:#7A4500; border-color:var(--gold-light); }
+.ptag.u { background:#FFFBEA; color:#7A4500; border-color:#FFD966; }
+
+/* FEEDBACK */
+.fb { border-radius:var(--r-sm); padding:13px 16px; font-size:14px; font-weight:700; margin-bottom:10px; display:none; line-height:1.55; border:2px solid; }
+.fb.ok  { display:block; background:var(--green-bg); color:var(--green); border-color:var(--green-bd); }
+.fb.err { display:block; background:var(--red-bg); color:var(--red); border-color:var(--red-bd); }
+.fb.tip { display:block; background:var(--blue-bg); color:var(--blue); border-color:var(--blue-bd); }
+
+/* PANEL */
+.panel { background:rgba(255,255,255,.78); border:2px solid rgba(244,169,0,.35); border-radius:var(--r); padding:18px 16px; margin-bottom:12px; box-shadow:var(--shadow); backdrop-filter:blur(10px); }
+.panel-title { font-size:11px; font-weight:800; color:var(--brown-mid); text-transform:uppercase; letter-spacing:.08em; margin-bottom:14px; }
+.blk-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.blk-col { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.blk-col.hide { display:none; }
+
+/* Figures */
+.bfig { width:62px; height:62px; border-radius:10px; transition:transform .15s; }
+.bfig:hover { transform:scale(1.07); }
+.fu { background:#FFD966; border:2.5px solid var(--gold); display:flex; align-items:center; justify-content:center; }
+.fu-inner { width:26px; height:26px; background:var(--gold); border-radius:4px; border:2px solid var(--gold-dark); }
+.fd { background:#FFE999; border:2.5px solid var(--gold); padding:5px; display:flex; flex-direction:column; gap:3px; justify-content:center; }
+.fd-bar { height:5px; background:var(--gold); border-radius:2px; border:1px solid var(--gold-dark); }
+.fc { background:#FFDD44; border:2.5px solid var(--gold-dark); padding:5px; display:grid; grid-template-columns:repeat(5,1fr); gap:2px; }
+.fc-dot { background:var(--gold); border-radius:1px; border:.5px solid var(--gold-dark); aspect-ratio:1; }
+.fm { background:linear-gradient(135deg,#FFD24C,var(--gold)); border:2.5px solid var(--brown-mid); display:flex; align-items:center; justify-content:center; }
+.fm-t { font-family:'Baloo 2',sans-serif; font-size:11px; font-weight:800; color:var(--brown); }
+
+.blk-name { font-size:12px; font-weight:800; color:var(--brown); text-align:center; line-height:1.2; }
+.blk-val  { font-size:10px; font-weight:700; color:var(--brown-mid); }
+
+/* Stepper */
+.stepper { display:flex; align-items:center; gap:7px; }
+.sbtn { width:30px; height:30px; border-radius:8px; border:1.5px solid rgba(244,169,0,.55); background:rgba(255,255,255,.85); cursor:pointer; font-size:18px; font-weight:800; color:var(--brown); display:flex; align-items:center; justify-content:center; transition:all .15s; line-height:1; font-family:'Nunito',sans-serif; user-select:none; }
+.sbtn:hover:not(:disabled) { background:var(--gold-light); border-color:var(--gold); transform:scale(1.1); }
+.sbtn:active:not(:disabled) { transform:scale(.93); }
+.sbtn:disabled { opacity:.28; cursor:not-allowed; }
+
+/* COUNT — normal, correct or WRONG (red) */
+.scnt { font-family:'Baloo 2',sans-serif; font-size:22px; font-weight:800; color:var(--brown); min-width:26px; text-align:center; transition:color .2s; }
+.scnt.wrong { color:var(--red) !important; }
+.scnt.correct { color:var(--green) !important; }
+
+/* TOTAL */
+.total-row { margin-top:14px; padding-top:12px; border-top:2px dashed rgba(244,169,0,.45); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.total-left { flex:1; }
+.total-lbl-sm { font-size:10px; font-weight:800; color:var(--brown-mid); text-transform:uppercase; letter-spacing:.07em; margin-bottom:5px; }
+.mini-vis { display:flex; flex-wrap:wrap; gap:3px; align-items:flex-end; min-height:16px; }
+.mv-u { width:8px; height:8px; background:var(--gold); border:1px solid var(--gold-dark); border-radius:1px; }
+.mv-d { display:flex; flex-direction:column; gap:1px; }
+.mv-d span { display:block; width:8px; height:5px; background:var(--gold); border:.5px solid var(--gold-dark); border-radius:1px; }
+.mv-c { display:grid; grid-template-columns:repeat(5,6px); gap:1px; }
+.mv-c span { display:block; width:6px; height:6px; background:#FFD24C; border:.5px solid var(--gold); border-radius:.5px; }
+.mv-m { width:28px; height:28px; background:var(--gold); border:2px solid var(--brown-mid); border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:8px; font-weight:800; color:var(--brown); }
+
+.total-num { font-family:'Baloo 2',sans-serif; font-size:44px; font-weight:800; line-height:1; transition:color .25s; color:var(--brown); }
+.total-num.match { color:var(--green); }
+.total-num.over  { color:var(--red); }
+
+/* ACTIONS */
+.actions { display:flex; gap:8px; flex-wrap:wrap; }
+.btn-p { flex:2; padding:14px 18px; border-radius:var(--r-sm); border:none; background:var(--gold); color:var(--brown); font-family:'Nunito',sans-serif; font-size:16px; font-weight:800; cursor:pointer; box-shadow:0 4px 16px rgba(244,169,0,.45); transition:all .18s; }
+.btn-p:hover { background:#FFB800; transform:translateY(-2px); box-shadow:0 7px 20px rgba(244,169,0,.5); }
+.btn-p:active { transform:scale(.97); }
+.btn-s { flex:1; padding:14px 8px; border-radius:var(--r-sm); border:2px solid rgba(244,169,0,.5); background:rgba(255,255,255,.72); color:var(--brown-mid); font-family:'Nunito',sans-serif; font-size:14px; font-weight:800; cursor:pointer; backdrop-filter:blur(6px); transition:all .18s; }
+.btn-s:hover { background:rgba(255,255,255,.97); border-color:var(--gold); color:var(--brown); }
+.btn-s:active { transform:scale(.96); }
+
+/* COMPLETE */
+.complete { display:none; background:rgba(255,255,255,.93); border:2px solid var(--gold-light); border-radius:var(--r); padding:30px 22px; text-align:center; box-shadow:var(--shadow); backdrop-filter:blur(16px); margin-bottom:14px; }
+.complete.show { display:block; animation:popIn .5s cubic-bezier(.34,1.56,.64,1); }
+.c-icon { font-size:60px; margin-bottom:8px; }
+.c-title { font-family:'Baloo 2',sans-serif; font-size:32px; font-weight:800; color:var(--brown); margin-bottom:6px; }
+.c-stars { font-size:38px; margin-bottom:8px; letter-spacing:4px; }
+.c-msg { font-size:15px; font-weight:700; color:var(--brown-mid); margin-bottom:16px; }
+.c-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:18px; }
+.csi { background:var(--gold-pale); border-radius:8px; padding:10px 6px; }
+.csi .v { font-family:'Baloo 2',sans-serif; font-size:22px; font-weight:800; color:var(--brown); }
+.csi .k { font-size:10px; font-weight:800; color:var(--brown-mid); text-transform:uppercase; letter-spacing:.05em; }
+
+/* CONFETTI */
+.confetti-wrap { position:fixed; inset:0; pointer-events:none; z-index:999; display:none; }
+.cf { position:absolute; border-radius:2px; animation:fall linear forwards; }
+
+/* KEYFRAMES */
+@keyframes fall { 0%{opacity:1;transform:translateY(-20px) rotate(0deg)} 100%{opacity:0;transform:translateY(110vh) rotate(900deg)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+@keyframes popIn { from{opacity:0;transform:scale(.8)} to{opacity:1;transform:scale(1)} }
+@keyframes slideDown { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
+@keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+.ashake  { animation:shake .4s ease; }
+.apop    { animation:popIn .35s cubic-bezier(.34,1.56,.64,1); }
+.abounce { animation:bounce .3s ease; }
+.aslide  { animation:slideDown .3s ease; }
+
+@media(max-width:480px){
+  .blk-grid{grid-template-columns:repeat(2,1fr);}
+  .place-tags{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="confetti-wrap" id="conf-wrap"></div>
+
+<div class="app">
+  <header>
+    <h1>🟡 Material Dourado</h1>
+    <p class="sub">Sistema de Numeração Decimal</p>
+  </header>
+
+  <div class="scores">
+    <div class="sc"><div class="v" id="sc-rod">1</div><div class="l">Rodada</div></div>
+    <div class="sc"><div class="v" id="sc-ace">0</div><div class="l">Acertos</div></div>
+    <div class="sc grn"><div class="v" id="sc-seq">0</div><div class="l">Sequência</div></div>
+  </div>
+
+  <div class="prog-row">
+    <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:10%"></div></div>
+    <div class="prog-lbl" id="prog-lbl">1 / 10</div>
+  </div>
+
+  <div class="diff-wrap">
+    <div class="diff-lbl">Dificuldade</div>
+    <div class="diff-tabs">
+      <button class="dt on" onclick="setDiff(1,this)">Fácil<span>1 – 99</span></button>
+      <button class="dt"    onclick="setDiff(2,this)">Médio<span>1 – 999</span></button>
+      <button class="dt"    onclick="setDiff(3,this)">Difícil<span>1 – 9999</span></button>
+    </div>
+  </div>
+
+  <!-- COMPLETE -->
+  <div class="complete" id="complete">
+    <div class="c-icon" id="ci">🏆</div>
+    <div class="c-title">Fim de Jogo!</div>
+    <div class="c-stars" id="cst">⭐⭐⭐</div>
+    <div class="c-msg" id="cm">Excelente trabalho!</div>
+    <div class="c-stats">
+      <div class="csi"><div class="v" id="ca">0/10</div><div class="k">Acertos</div></div>
+      <div class="csi"><div class="v" id="cp">0%</div><div class="k">Precisão</div></div>
+      <div class="csi"><div class="v" id="cs2">0</div><div class="k">Melhor seq.</div></div>
+    </div>
+    <button class="btn-p" onclick="startGame()">Jogar Novamente 🎮</button>
+  </div>
+
+  <!-- GAME AREA -->
+  <div id="game-area">
+
+    <div class="chal-card" id="chal">
+      <div class="chal-top">
+        <div>
+          <div class="chal-hint">Represente com o material dourado:</div>
+          <div class="chal-num" id="tgt">47</div>
+          <div class="chal-decomp" id="decomp-show"></div>
+        </div>
+        <div class="place-tags">
+          <span class="ptag m" id="tag-m">Milhar</span>
+          <span class="ptag c" id="tag-c">Centena</span>
+          <span class="ptag d">Dezena</span>
+          <span class="ptag u">Unidade</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="fb" id="fb"></div>
+
+    <div class="panel">
+      <div class="panel-title">Monte o número abaixo usando os blocos</div>
+      <div class="blk-grid">
+
+        <div class="blk-col hide" id="col-m">
+          <div class="bfig fm"><span class="fm-t">1.000</span></div>
+          <div class="blk-name">Milhar</div><div class="blk-val">× 1.000</div>
+          <div class="stepper">
+            <button class="sbtn" id="btn-m-" onclick="adj('m',-1)">−</button>
+            <span class="scnt" id="cnt-m">0</span>
+            <button class="sbtn" id="btn-m+" onclick="adj('m',1)">+</button>
+          </div>
+        </div>
+
+        <div class="blk-col hide" id="col-c">
+          <div class="bfig fc">
+            <div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div>
+            <div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div>
+            <div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div>
+            <div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div>
+            <div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div><div class="fc-dot"></div>
+          </div>
+          <div class="blk-name">Centena</div><div class="blk-val">× 100</div>
+          <div class="stepper">
+            <button class="sbtn" id="btn-c-" onclick="adj('c',-1)">−</button>
+            <span class="scnt" id="cnt-c">0</span>
+            <button class="sbtn" id="btn-c+" onclick="adj('c',1)">+</button>
+          </div>
+        </div>
+
+        <div class="blk-col" id="col-d">
+          <div class="bfig fd">
+            <div class="fd-bar"></div><div class="fd-bar"></div><div class="fd-bar"></div>
+            <div class="fd-bar"></div><div class="fd-bar"></div><div class="fd-bar"></div><div class="fd-bar"></div>
+          </div>
+          <div class="blk-name">Dezena</div><div class="blk-val">× 10</div>
+          <div class="stepper">
+            <button class="sbtn" id="btn-d-" onclick="adj('d',-1)">−</button>
+            <span class="scnt" id="cnt-d">0</span>
+            <button class="sbtn" id="btn-d+" onclick="adj('d',1)">+</button>
+          </div>
+        </div>
+
+        <div class="blk-col" id="col-u">
+          <div class="bfig fu"><div class="fu-inner"></div></div>
+          <div class="blk-name">Unidade</div><div class="blk-val">× 1</div>
+          <div class="stepper">
+            <button class="sbtn" id="btn-u-" onclick="adj('u',-1)">−</button>
+            <span class="scnt" id="cnt-u">0</span>
+            <button class="sbtn" id="btn-u+" onclick="adj('u',1)">+</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="total-row">
+        <div class="total-left">
+          <div class="total-lbl-sm">Total representado</div>
+          <div class="mini-vis" id="mini-vis"></div>
+        </div>
+        <div class="total-num" id="total-num">0</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-p" id="btn-main" onclick="onMain()">Verificar ✓</button>
+      <button class="btn-s" id="btn-clear" onclick="onClear()">🧹 Limpar</button>
+      <button class="btn-s" id="btn-hint"  onclick="onHint()">💡 Dica</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* STATE */
+let diff=1, target=47, rodada=1, acertos=0, streak=0, bestStreak=0;
+let answered=false, awaitNext=false;
+let cnt={m:0,c:0,d:0,u:0};
+const TOTAL=10;
+
+/* UTILS */
+function gen(){
+  if(diff===1) return Math.floor(Math.random()*99)+1;
+  if(diff===2) return Math.floor(Math.random()*999)+1;
+  return Math.floor(Math.random()*9999)+1;
+}
+function dec(n){ return {m:Math.floor(n/1000),c:Math.floor((n%1000)/100),d:Math.floor((n%100)/10),u:n%10}; }
+function decompStr(n){
+  const {m,c,d,u}=dec(n), p=[];
+  if(m) p.push(m+' milhar'+(m>1?'es':''));
+  if(c) p.push(c+' centena'+(c>1?'s':''));
+  if(d) p.push(d+' dezena'+(d>1?'s':''));
+  if(u) p.push(u+' unidade'+(u>1?'s':''));
+  return p.length?p.join(', '):'zero';
+}
+function fmt(n){ return n.toLocaleString('pt-BR'); }
+function getTotal(){ return cnt.m*1000+cnt.c*100+cnt.d*10+cnt.u; }
+
+/* DIFFICULTY */
+function setDiff(d,el){
+  diff=d;
+  document.querySelectorAll('.dt').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('col-m').classList.toggle('hide',d<3);
+  document.getElementById('col-c').classList.toggle('hide',d<2);
+  document.getElementById('tag-m').style.display=d>=3?'inline-block':'none';
+  document.getElementById('tag-c').style.display=d>=2?'inline-block':'none';
+  startGame();
+}
+
+/* GAME FLOW */
+function startGame(){
+  rodada=1; acertos=0; streak=0; bestStreak=0; answered=false; awaitNext=false;
+  document.getElementById('complete').classList.remove('show');
+  document.getElementById('game-area').style.display='block';
+  hideFB(); updScores(); newRound();
+}
+
+function newRound(){
+  target=gen();
+  cnt={m:0,c:0,d:0,u:0};
+  answered=false; awaitNext=false;
+  document.getElementById('btn-main').textContent='Verificar ✓';
+  document.getElementById('btn-clear').disabled=false;
+  document.getElementById('btn-hint').disabled=false;
+  const ds=document.getElementById('decomp-show');
+  ds.textContent=''; ds.style.display='none';
+  hideFB();
+  updChallenge(); render(); updProgress(); updScores();
+}
+
+function updChallenge(){
+  document.getElementById('tgt').textContent=fmt(target);
+  const card=document.getElementById('chal');
+  card.classList.remove('apop'); void card.offsetWidth; card.classList.add('apop');
+}
+
+function updScores(){
+  document.getElementById('sc-rod').textContent=rodada;
+  document.getElementById('sc-ace').textContent=acertos;
+  document.getElementById('sc-seq').textContent=streak;
+}
+
+function updProgress(){
+  const pct=Math.round((rodada/TOTAL)*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-lbl').textContent=rodada+' / '+TOTAL;
+}
+
+/* ADJUST */
+function adj(k,delta){
+  if(answered) return;
+  const nv=cnt[k]+delta;
+  if(nv<0||nv>9) return;
+  cnt[k]=nv;
+  // dismiss hint feedback when user changes a block
+  const fb=document.getElementById('fb');
+  if(fb.classList.contains('tip')) hideFB();
+  render();
+}
+
+/* RENDER — core: show red on wrong counts */
+function render(){
+  const tot=getTotal();
+  const tgt=dec(target);
+  const keys=['m','c','d','u'];
+
+  keys.forEach(k=>{
+    const el=document.getElementById('cnt-'+k);
+    el.textContent=cnt[k];
+    const col=document.getElementById('col-'+k);
+    const visible=!col.classList.contains('hide');
+
+    // Clear classes first
+    el.classList.remove('wrong','correct');
+
+    if(!answered && visible && cnt[k]>0){
+      // Show red if this particular block's count doesn't match target
+      if(cnt[k]!==tgt[k]) el.classList.add('wrong');
+    }
+
+    // Disable buttons when answered
+    const bm=document.getElementById('btn-'+k+'-');
+    const bp=document.getElementById('btn-'+k+'+');
+    if(bm) bm.disabled = answered || cnt[k]<=0;
+    if(bp) bp.disabled = answered || cnt[k]>=9;
+  });
+
+  // Total number color
+  const tn=document.getElementById('total-num');
+  tn.textContent=fmt(tot);
+  tn.className='total-num'+(tot===target&&tot>0?' match':tot>target?' over':'');
+
+  renderMini(tot);
+}
+
+function renderMini(tot){
+  const c=document.getElementById('mini-vis');
+  c.innerHTML='';
+  const {m,c:cv,d,u}=dec(tot);
+  for(let i=0;i<m;i++){const e=document.createElement('div');e.className='mv-m';e.textContent='1k';c.appendChild(e);}
+  for(let i=0;i<cv;i++){
+    const w=document.createElement('div');w.className='mv-c';
+    for(let j=0;j<25;j++){const s=document.createElement('span');w.appendChild(s);}
+    c.appendChild(w);
+  }
+  for(let i=0;i<d;i++){
+    const w=document.createElement('div');w.className='mv-d';
+    for(let j=0;j<7;j++){const s=document.createElement('span');w.appendChild(s);}
+    c.appendChild(w);
+  }
+  for(let i=0;i<u;i++){const e=document.createElement('div');e.className='mv-u';c.appendChild(e);}
+}
+
+/* FEEDBACK */
+function showFB(type,html){
+  const fb=document.getElementById('fb');
+  fb.className='fb '+type+' aslide';
+  fb.innerHTML=html;
+}
+function hideFB(){
+  const fb=document.getElementById('fb');
+  fb.className='fb'; fb.innerHTML='';
+}
+
+/* ────── BUTTON: LIMPAR ────── */
+function onClear(){
+  if(answered) return;
+  cnt={m:0,c:0,d:0,u:0};
+  hideFB();  // clear any feedback including hint
+  render();
+}
+
+/* ────── BUTTON: DICA ────── */
+function onHint(){
+  if(answered) return;
+  const tip='💡 <strong>Dica:</strong> O número <strong>'+fmt(target)+'</strong> é formado por <strong>'+decompStr(target)+'</strong>.';
+  showFB('tip',tip);
+}
+
+/* ────── BUTTON: VERIFICAR / PRÓXIMA ────── */
+function onMain(){
+  if(awaitNext){
+    awaitNext=false;
+    rodada++;
+    if(rodada>TOTAL){ showComplete(); return; }
+    newRound();
+    return;
+  }
+  if(answered) return;
+  checkAnswer();
+}
+
+function checkAnswer(){
+  answered=true;
+  const tot=getTotal();
+  const correct=tot===target;
+  const tgt=dec(target);
+
+  // After answer: clear wrong highlights; mark each count correct/wrong
+  const keys=['m','c','d','u'];
+  keys.forEach(k=>{
+    const el=document.getElementById('cnt-'+k);
+    el.classList.remove('wrong','correct');
+    const col=document.getElementById('col-'+k);
+    const visible=!col.classList.contains('hide');
+    if(visible){
+      if(cnt[k]===tgt[k]) el.classList.add('correct');
+      else                 el.classList.add('wrong');
+    }
+    const bm=document.getElementById('btn-'+k+'-');
+    const bp=document.getElementById('btn-'+k+'+');
+    if(bm) bm.disabled=true;
+    if(bp) bp.disabled=true;
+  });
+
+  document.getElementById('btn-clear').disabled=true;
+  document.getElementById('btn-hint').disabled=true;
+
+  if(correct){
+    acertos++;
+    streak++;
+    if(streak>bestStreak) bestStreak=streak;
+    const txt=decompStr(target);
+    const ds=document.getElementById('decomp-show');
+    ds.textContent=txt; ds.style.display='block';
+    showFB('ok','✅ <strong>Correto!</strong> '+fmt(target)+' = '+txt+'.');
+    const card=document.getElementById('chal');
+    card.classList.remove('abounce'); void card.offsetWidth; card.classList.add('abounce');
+    confetti();
+  } else {
+    streak=0;
+    const right=decompStr(target);
+    showFB('err',
+      '❌ <strong>Não foi dessa vez!</strong> Você montou <strong>'+fmt(tot)+'</strong>, mas o número era <strong>'+fmt(target)+'</strong>.<br>'+
+      '📌 Resposta correta: <strong>'+right+'</strong>.'
+    );
+    const card=document.getElementById('chal');
+    card.classList.remove('ashake'); void card.offsetWidth; card.classList.add('ashake');
+  }
+
+  updScores();
+  document.getElementById('btn-main').textContent=rodada>=TOTAL?'Ver resultado →':'Próxima →';
+  awaitNext=true;
+}
+
+/* COMPLETE */
+function showComplete(){
+  document.getElementById('game-area').style.display='none';
+  const gc=document.getElementById('complete');
+  gc.classList.add('show');
+  const pct=Math.round((acertos/TOTAL)*100);
+  const stars=pct>=90?'⭐⭐⭐':pct>=60?'⭐⭐':'⭐';
+  const icon=pct>=90?'🏆':pct>=60?'🥈':'🎯';
+  const msg=pct>=90?'Excelente! Você dominou o material dourado!':pct>=60?'Muito bem! Continue praticando!':'Continue tentando, você vai melhorar!';
+  document.getElementById('ci').textContent=icon;
+  document.getElementById('cst').textContent=stars;
+  document.getElementById('cm').textContent=msg;
+  document.getElementById('ca').textContent=acertos+'/'+TOTAL;
+  document.getElementById('cp').textContent=pct+'%';
+  document.getElementById('cs2').textContent=bestStreak;
+  if(pct>=90) confetti();
+}
+
+/* CONFETTI */
+function confetti(){
+  const w=document.getElementById('conf-wrap');
+  w.style.display='block'; w.innerHTML='';
+  const cols=['#F4A900','#FFD24C','#FF6B35','#4CAF50','#E91E63','#2196F3','#FF5722','#9C27B0'];
+  for(let i=0;i<72;i++){
+    const cf=document.createElement('div'); cf.className='cf';
+    const sz=7+Math.random()*9;
+    cf.style.cssText='left:'+Math.random()*100+'%;top:-20px;width:'+sz+'px;height:'+sz+'px;background:'+cols[Math.floor(Math.random()*cols.length)]+';'+(Math.random()>.5?'border-radius:50%;':'')+'animation:fall '+(0.9+Math.random()*.8)+'s '+(Math.random()*.5)+'s linear forwards;';
+    w.appendChild(cf);
+  }
+  setTimeout(()=>{w.style.display='none';w.innerHTML='';},2200);
+}
+
+/* INIT */
+setDiff(1,document.querySelector('.dt.on'));
+</script>
+</body>
+</html>
